@@ -39,11 +39,18 @@ export function App() {
       .then((res) => {
         if (res) {
           setOauthPayloads((prev) => ({ ...prev, [res.providerId]: res.payload }));
-          notify(`Connected ${res.providerId} (in-memory only)`);
+          const errText =
+            typeof res.payload.error === "string" ? res.payload.error : "";
+          notify(
+            errText
+              ? `${res.providerId} OAuth: ${errText.slice(0, 80)}`
+              : `Connected ${res.providerId} (in-memory only)`
+          );
         }
       })
-      .catch(() => {
-        notify("OAuth callback error");
+      .catch((err: unknown) => {
+        const msg = err instanceof Error ? err.message : "OAuth callback error";
+        notify(`OAuth error: ${msg.slice(0, 80)}`);
       });
 
     const onKeyDown = (e: KeyboardEvent) => {

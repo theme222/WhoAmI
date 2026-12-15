@@ -177,7 +177,7 @@ export async function startOAuthLogin(provider: OAuthProviderDef): Promise<void>
   }
 
   const stateToken = generateRandomString(16);
-  const codeVerifier = provider.usesPkce ? generateRandomString(32) : "";
+  const codeVerifier = provider.usesPkce ? generateRandomString(48) : "";
   const redirectUri = `${window.location.origin}${window.location.pathname}`;
 
   saveOAuthPkce({
@@ -218,6 +218,22 @@ const TOKEN_ENDPOINTS: Record<string, string> = {
   spotify: "https://accounts.spotify.com/api/token",
 };
 
+async function safeReadJson(res: Response): Promise<Record<string, unknown>> {
+  const text = await res.text();
+  if (!text) {
+    return { status: res.status, error: res.statusText || "Empty response" };
+  }
+  try {
+    const parsed = JSON.parse(text);
+    if (parsed && typeof parsed === "object") {
+      return parsed as Record<string, unknown>;
+    }
+    return { status: res.status, value: parsed };
+  } catch {
+    return { status: res.status, error: text.trim() };
+  }
+}
+
 export async function handleOAuthCallbackIfPresent(): Promise<OAuthCallbackResult | null> {
   if (typeof window === "undefined") return null;
 
@@ -226,9 +242,11 @@ export async function handleOAuthCallbackIfPresent(): Promise<OAuthCallbackResul
 
   const code = query.get("code");
   const accessToken = hash.get("access_token");
+  const oauthError = query.get("error") || hash.get("error");
+  const oauthErrorDesc = query.get("error_description") || hash.get("error_description");
   const returnedState = query.get("state") || hash.get("state");
 
-  if (!code && !accessToken) return null;
+  if (!code && !accessToken && !oauthError) return null;
 
   const saved = consumeOAuthPkce();
   // Clean sensitive params from address bar immediately
@@ -245,6 +263,17 @@ export async function handleOAuthCallbackIfPresent(): Promise<OAuthCallbackResul
   const provider = OAUTH_PROVIDERS.find((p) => p.id === saved.providerId);
   if (!provider) return null;
 
+  if (oauthError) {
+    return {
+      providerId: provider.id,
+      payload: {
+        error: oauthError,
+        error_description: oauthErrorDesc || "Provider denied or cancelled authorization.",
+      },
+      isLive: true,
+    };
+  }
+
   const clientId = getProviderClientId(provider);
   const redirectUri = `${window.location.origin}${window.location.pathname}`;
 
@@ -254,7 +283,7 @@ export async function handleOAuthCallbackIfPresent(): Promise<OAuthCallbackResul
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ provider: provider.id, code, redirectUri }),
     });
-    const data = (await res.json()) as Record<string, unknown>;
+    const data = await safeReadJson(res);
     return { providerId: provider.id, payload: data, isLive: true };
   }
 
@@ -271,8 +300,19 @@ export async function handleOAuthCallbackIfPresent(): Promise<OAuthCallbackResul
         code_verifier: saved.codeVerifier,
       }),
     });
-    const tokenJson = (await tokenRes.json()) as { access_token?: string };
-    token = tokenJson.access_token || "";
+    const tokenJson = await safeReadJson(tokenRes);
+    if (!tokenRes.ok || typeof tokenJson.access_token !== "string" || !tokenJson.access_token) {
+      return {
+        providerId: provider.id,
+        payload: {
+          stage: "token_exchange",
+          status: tokenRes.status,
+          ...tokenJson,
+        },
+        isLive: true,
+      };
+    }
+    token = tokenJson.access_token;
   }
 
   if (!token) return null;
@@ -285,6 +325,6 @@ export async function handleOAuthCallbackIfPresent(): Promise<OAuthCallbackResul
   }
 
   const profileRes = await fetch(provider.profileEndpoint, { headers });
-  const payload = (await profileRes.json()) as Record<string, unknown>;
+  const payload = await safeReadJson(profileRes);
   return { providerId: provider.id, payload, isLive: true };
 }

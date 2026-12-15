@@ -1,6 +1,8 @@
 # WhoAmI?
 
-A single-endpoint, 6-layer browser and HTTP environment diagnostic tool built to run anywhere—from `curl` and JavaScript-disabled browsers (NoScript / Tor Safest) to IE11 on Windows 7, embedded WebViews, mobile phones, and modern desktop browsers.
+> **Disclaimer:** This project is completely AI vibe coded.
+
+A modern, frontend-only tool that attempts to show you everything a website can extract from your browser and device.
 
 ## Features
 - **6 Toggleable Permission Layers (`L0` → `L5`)**:
