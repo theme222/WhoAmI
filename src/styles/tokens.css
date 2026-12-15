@@ -1,0 +1,104 @@
+/* =====================================================================
+   WhoAmI? Design Tokens — Locked v9 Borderless Tonal System
+   Dark Mode: Soft Nordic Dusk Blue -> Subtle Purple (NO midnight black)
+   Light Mode: Airy Sky Blue -> Soft Purple + Warm Honey-Cream Gold
+   ===================================================================== */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas-solid: #2e3444;
+  --bg-canvas-grad: linear-gradient(135deg, #29364a 0%, #2e3444 52%, #36324c 100%);
+  --bg-header: #252a3b;
+  --bg-section: #353d52;
+  --bg-section-head: #3e4760;
+  --bg-card: #46516a;
+  --bg-card-hover: #505d79;
+  --bg-value: #212332;
+  --bg-code: #212332;
+  --bg-control: #2b3245;
+  --bg-control-hover: #46516b;
+  --divider-subtle: rgba(242, 236, 227, 0.08);
+
+  --text-primary: #f2ece3;
+  --text-secondary: #c5d1d8;
+  --text-muted: #93a3ac;
+
+  --accent: #d8a574;
+  --accent-hover: #e5b789;
+  --accent-text: #e6ba8f;
+  --accent-fg: #1d2030;
+  --cream: #f2dec4;
+  --cream-soft: rgba(242, 222, 196, 0.14);
+  --accent-soft: rgba(216, 165, 116, 0.2);
+  --q-glow: rgba(229, 183, 137, 0.8);
+
+  /* Vibrant Borderless 6-Layer Colors (dark ink text on top) */
+  --l0: #99a9ee;
+  --l1: #5fda9f;
+  --l2: #5cc2f5;
+  --l3: #f5c656;
+  --l4: #ee924e;
+  --l5: #ee6c7d;
+  --bar-empty: #262b3c;
+
+  --ok: #7be0ad;
+  --ok-bg: rgba(123, 224, 173, 0.17);
+  --warn: #f2b05e;
+  --warn-bg: rgba(242, 176, 94, 0.18);
+
+  --shadow-panel: 0 8px 24px rgba(17, 19, 30, 0.26);
+  --shadow-card: 0 3px 10px rgba(17, 19, 30, 0.18);
+  --shadow-modal: 0 22px 54px rgba(14, 16, 26, 0.56);
+  --backdrop: rgba(24, 27, 40, 0.7);
+
+  --font-sans: "Chakra Petch", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg-canvas-solid: #d9ecfc;
+  --bg-canvas-grad: linear-gradient(135deg, #cde6fc 0%, #dcedfe 52%, #e4e0fb 100%);
+  --bg-header: #eaf4fe;
+  --bg-section: #eef6fe;
+  --bg-section-head: #e0eefc;
+  --bg-card: #ffffff;
+  --bg-card-hover: #fffcf3;
+  --bg-value: #dcebfa;
+  --bg-code: #212638;
+  --bg-control: #ffffff;
+  --bg-control-hover: #fff8e6;
+  --divider-subtle: rgba(15, 37, 68, 0.08);
+
+  --text-primary: #0f2544;
+  --text-secondary: #415a7a;
+  --text-muted: #6981a0;
+
+  --accent: #f3c453;
+  --accent-hover: #f8d274;
+  --accent-text: #a6710e;
+  --accent-fg: #182032;
+  --cream: #fff4d6;
+  --cream-soft: #fff2cc;
+  --accent-soft: rgba(243, 196, 83, 0.28);
+  --q-glow: rgba(235, 178, 42, 0.75);
+
+  --l0: #8598ee;
+  --l1: #45cf8c;
+  --l2: #42b7f2;
+  --l3: #f5c644;
+  --l4: #f59438;
+  --l5: #f05a6f;
+  --bar-empty: #cfe1f5;
+
+  --ok: #167a4d;
+  --ok-bg: #d9f4e7;
+  --warn: #9c620a;
+  --warn-bg: #fff1cc;
+
+  --shadow-panel: 0 8px 24px rgba(18, 52, 98, 0.08);
+  --shadow-card: 0 3px 10px rgba(18, 52, 98, 0.06);
+  --shadow-modal: 0 24px 56px rgba(14, 34, 68, 0.22);
+  --backdrop: rgba(18, 30, 54, 0.46);
+}

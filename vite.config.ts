@@ -1,12 +1,16 @@
-import tailwindcss from '@tailwindcss/vite';
-import { defineConfig } from 'vite';
-import solidPlugin from 'vite-plugin-solid';
-import devtools from 'solid-devtools/vite';
+import { defineConfig } from "vite";
+import preact from "@preact/preset-vite";
+import legacy from "@vitejs/plugin-legacy";
 import path from "path";
-import { resolve } from 'path';
 
 export default defineConfig({
-  plugins: [devtools(), solidPlugin(), tailwindcss()],
+  plugins: [
+    preact(),
+    legacy({
+      targets: ["ie >= 11", "defaults"],
+      modernPolyfills: true,
+    }),
+  ],
   server: {
     port: 3000,
     watch: {
@@ -19,12 +23,16 @@ export default defineConfig({
     },
   },
   build: {
+    outDir: "dist",
+    sourcemap: false,
     rollupOptions: {
-      input: {
-        main: resolve(__dirname, "index.html"),
-        404: resolve(__dirname, "public/404.html"),
+      output: {
+        manualChunks(id) {
+          if (id.includes("highlight.js")) {
+            return "hljs";
+          }
+        },
       },
     },
-    target: 'esnext',
   },
 });

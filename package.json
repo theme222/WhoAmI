@@ -1,32 +1,35 @@
 {
-  "name": "vite-template-solid",
-  "version": "0.0.0",
-  "description": "",
+  "name": "whoami",
+  "version": "2.0.0",
+  "description": "Single-endpoint 6-layer browser & HTTP environment diagnostic tool.",
   "type": "module",
+  "private": true,
   "scripts": {
-    "start": "vite",
     "dev": "vite",
     "build": "vite build",
-    "serve": "vite preview"
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "license": "MIT",
-  "devDependencies": {
-    "@tailwindcss/vite": "^4.1.13",
-    "@types/node": "^25.0.1",
-    "daisyui": "^5.5.11",
-    "solid-devtools": "^0.34.3",
-    "tailwindcss": "^4.1.13",
-    "typescript": "^5.9.2",
-    "vite": "^7.1.4",
-    "vite-plugin-solid": "^2.11.8"
-  },
   "dependencies": {
-    "@solidjs/meta": "^0.29.4",
-    "@solidjs/router": "^0.15.4",
-    "bowser": "^2.13.1",
+    "@fontsource/chakra-petch": "^5.2.5",
+    "@fontsource/jetbrains-mono": "^5.2.5",
     "highlight.js": "^11.11.1",
-    "path": "^0.12.7",
-    "solid-heroicons": "^3.2.4",
-    "solid-js": "^1.9.9"
+    "preact": "^10.26.4"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250408.0",
+    "@preact/preset-vite": "^2.10.2",
+    "@types/node": "^22.14.0",
+    "@vitejs/plugin-legacy": "^6.0.2",
+    "autoprefixer": "^10.4.21",
+    "happy-dom": "^17.4.4",
+    "postcss": "^8.5.3",
+    "terser": "^5.39.0",
+    "typescript": "^5.8.3",
+    "vite": "^6.2.5",
+    "vitest": "^3.1.1"
   }
 }

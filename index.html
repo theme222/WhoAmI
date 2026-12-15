@@ -3,16 +3,366 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#000000" />
-    <title>WhoAmI</title>
+    <meta name="description" content="WhoAmI? — Single-endpoint 6-layer browser and HTTP environment diagnostic tool." />
+    <title>WhoAmI?</title>
+    <!-- Pre-paint theme & JS boot marker (fails silently if JS is disabled) -->
+    <script>
+      (function () {
+        try {
+          document.documentElement.className += " js-enabled";
+          var raw = localStorage.getItem("whoami:prefs");
+          var theme = null;
+          if (raw) {
+            var p = JSON.parse(raw);
+            if (p && (p.theme === "dark" || p.theme === "light")) theme = p.theme;
+          }
+          if (!theme && window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) {
+            theme = "light";
+          }
+          document.documentElement.setAttribute("data-theme", theme || "dark");
+        } catch (e) {
+          try { document.documentElement.setAttribute("data-theme", "dark"); } catch (_) {}
+        }
+      })();
+    </script>
+    <!-- Pure Zero-JS Layer 0 Stylesheet (always active when JS is disabled) -->
+    <style>
+      .js-enabled #l0-static-shell { display: none; }
+
+      .z-root {
+        margin: 0;
+        min-height: 100vh;
+        background-color: #2e3444;
+        background-image: linear-gradient(135deg, #29364a 0%, #2e3444 52%, #36324c 100%);
+        color: #f2ece3;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        font-size: 0.94rem;
+        line-height: 1.48;
+      }
+      .z-header {
+        background-color: #252a3b;
+        padding: 0.85rem 1.15rem;
+      }
+      .z-inner {
+        max-width: 76rem;
+        margin: 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+      .z-brand { margin: 0; font-size: 1.45rem; font-weight: 800; }
+      .z-q { color: #d8a574; }
+      .z-pill {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 999px;
+        background-color: #99a9ee;
+        color: #141824;
+        font-family: ui-monospace, Menlo, Consolas, monospace;
+        font-size: 0.75rem;
+        font-weight: 700;
+      }
+      .z-main { max-width: 76rem; margin: 0 auto; padding: 1.2rem 1.15rem 3.5rem; }
+      .z-panel {
+        background-color: #353d52;
+        border-radius: 1.1rem;
+        margin-bottom: 1.2rem;
+        overflow: hidden;
+      }
+      .z-panel-head {
+        background-color: #3e4760;
+        padding: 0.78rem 1.15rem;
+        font-weight: 700;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.55rem;
+      }
+      .z-panel-body { padding: 1rem 1.15rem; }
+      .z-banner {
+        background-color: #3e4760;
+        padding: 0.9rem 1.15rem;
+        border-radius: 0.85rem;
+        margin-bottom: 1.2rem;
+        color: #c5d1d8;
+      }
+      .z-banner a { color: #e5b789; font-weight: 700; }
+      .z-grid { display: flex; flex-wrap: wrap; margin: -0.4rem; }
+      .z-card {
+        flex: 1 1 16.5rem;
+        margin: 0.4rem;
+        background-color: #46516a;
+        border-radius: 0.85rem;
+        padding: 0.9rem 1rem;
+        min-width: 0;
+      }
+      @supports (display: grid) {
+        .z-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr));
+          gap: 0.85rem;
+          margin: 0;
+        }
+        .z-card { margin: 0; }
+      }
+      .z-card h3 { margin: 0 0 0.35rem; font-size: 0.95rem; }
+      .z-card p { margin: 0 0 0.55rem; font-size: 0.8rem; color: #c5d1d8; }
+      .z-val {
+        background-color: #212332;
+        color: #f2dec4;
+        font-family: ui-monospace, Menlo, Consolas, monospace;
+        font-size: 0.78rem;
+        padding: 0.52rem 0.72rem;
+        border-radius: 0.6rem;
+        word-wrap: break-word;
+        overflow-wrap: anywhere;
+      }
+      .z-details { margin-top: 0.55rem; font-size: 0.78rem; color: #c5d1d8; }
+      .z-details summary { cursor: pointer; color: #e5b789; font-weight: 600; }
+      .z-code {
+        margin: 0.45rem 0 0;
+        padding: 0.6rem 0.75rem;
+        background-color: #212332;
+        color: #f2ece3;
+        border-radius: 0.5rem;
+        font-family: ui-monospace, Menlo, Consolas, monospace;
+        font-size: 0.74rem;
+        overflow-x: auto;
+      }
+
+      /* Light mode auto-adaptation when JS is disabled */
+      @media (prefers-color-scheme: light) {
+        .z-root {
+          background-color: #d9ecfc;
+          background-image: linear-gradient(135deg, #cde6fc 0%, #dcedfe 52%, #e4e0fb 100%);
+          color: #0f2544;
+        }
+        .z-header { background-color: #eaf4fe; }
+        .z-q { color: #f3c453; }
+        .z-panel { background-color: #eef6fe; }
+        .z-panel-head, .z-banner { background-color: #e0eefc; color: #415a7a; }
+        .z-banner a, .z-details summary { color: #a6710e; }
+        .z-card { background-color: #ffffff; }
+        .z-card p, .z-details { color: #415a7a; }
+        .z-val { background-color: #dcebfa; color: #0f2544; }
+      }
+
+      /* Pure-CSS @media probe value rules (ZERO JavaScript!) */
+      .css-scheme::after { content: "no-preference / default"; }
+      @media (prefers-color-scheme: dark) { .css-scheme::after { content: "dark"; } }
+      @media (prefers-color-scheme: light) { .css-scheme::after { content: "light"; } }
+
+      .css-motion::after { content: "no-preference"; }
+      @media (prefers-reduced-motion: reduce) { .css-motion::after { content: "reduce"; } }
+
+      .css-pointer::after { content: "unknown / none"; }
+      @media (pointer: fine) and (hover: hover) { .css-pointer::after { content: "fine (mouse/trackpad) · hover"; } }
+      @media (pointer: fine) and (hover: none) { .css-pointer::after { content: "fine · no-hover"; } }
+      @media (pointer: coarse) and (hover: none) { .css-pointer::after { content: "coarse (touch) · no-hover"; } }
+      @media (pointer: coarse) and (hover: hover) { .css-pointer::after { content: "coarse (touch) · hover"; } }
+
+      .css-gamut::after { content: "standard (sRGB or lower)"; }
+      @media (color-gamut: srgb) { .css-gamut::after { content: "sRGB"; } }
+      @media (color-gamut: p3) { .css-gamut::after { content: "Display P3 (Wide Gamut)"; } }
+      @media (color-gamut: rec2020) { .css-gamut::after { content: "Rec. 2020 (Ultra-Wide)"; } }
+
+      .css-hdr::after { content: "standard (SDR)"; }
+      @media (dynamic-range: high) { .css-hdr::after { content: "high (HDR display)"; } }
+
+      .css-orient::after { content: "landscape"; }
+      @media (orientation: portrait) { .css-orient::after { content: "portrait"; } }
+
+      .css-dpi::after { content: "1x (standard density)"; }
+      @media (min-resolution: 1.5dppx) { .css-dpi::after { content: ">= 1.5x HiDPI"; } }
+      @media (min-resolution: 2dppx) { .css-dpi::after { content: ">= 2x Retina / HiDPI"; } }
+      @media (min-resolution: 3dppx) { .css-dpi::after { content: ">= 3x Ultra-HiDPI"; } }
+
+      .css-script::after { content: "unsupported query"; }
+      @media (scripting: none) { .css-script::after { content: "none (JavaScript disabled)"; } }
+      @media (scripting: initial-only) { .css-script::after { content: "initial-only"; } }
+      @media (scripting: enabled) { .css-script::after { content: "enabled"; } }
+
+      /* Pure-CSS @supports engine feature probes */
+      .sup-grid::after { content: "✕ Unsupported"; }
+      @supports (display: grid) { .sup-grid::after { content: "✓ Supported"; } }
+
+      .sup-vars::after { content: "✕ Unsupported"; }
+      @supports (--whoami: 0) { .sup-vars::after { content: "✓ Supported"; } }
+
+      .sup-oklch::after { content: "✕ Unsupported"; }
+      @supports (color: oklch(0.6 0.1 200)) { .sup-oklch::after { content: "✓ Supported"; } }
+
+      .sup-has::after { content: "✕ Unsupported"; }
+      @supports selector(:has(*)) { .sup-has::after { content: "✓ Supported"; } }
+
+      .sup-container::after { content: "✕ Unsupported"; }
+      @supports (container-type: inline-size) { .sup-container::after { content: "✓ Supported"; } }
+
+      .sup-backdrop::after { content: "✕ Unsupported"; }
+      @supports (backdrop-filter: blur(1px)) { .sup-backdrop::after { content: "✓ Supported"; } }
+    </style>
   </head>
   <body>
-    <noscript>
-        You disabled javascript.
-        <img src="https://preview.redd.it/my-mom-is-kinda-homeless-v0-eudmd8v9rxxf1.jpeg?auto=webp&s=fc502e4755c709149f7b945e15b1dac14f5ffe53" alt="My mom is kinda homeless">
-    </noscript>
-    <div id="root"></div>
+    <!-- Pure Zero-JS Layer 0 Experience (visible when JavaScript is disabled or unavailable) -->
+    <div id="l0-static-shell" class="z-root">
+      <header class="z-header">
+        <div class="z-inner">
+          <h1 class="z-brand">WhoAmI<span class="z-q">?</span></h1>
+          <span class="z-pill">L0 ACTIVE · ZERO JAVASCRIPT</span>
+        </div>
+      </header>
+      <main class="z-main">
+        <div class="z-banner">
+          <strong>Layer 0 (HTTP &amp; CSS) is running with zero JavaScript.</strong>
+          Everything below is evaluated natively by your browser's HTML/CSS engine.
+          Enable JavaScript to unlock <strong>L1 (Core JS)</strong> through <strong>L5 (OAuth)</strong>,
+          or inspect your raw HTTP/TLS/IP headers with zero JS via
+          <a href="/?format=text">/?format=text</a> (or <code>curl</code> this URL).
+        </div>
 
-    <script src="/src/index.tsx" type="module"></script>
+        <section class="z-panel">
+          <div class="z-panel-head">
+            <span class="z-pill">L0</span>
+            <span>CSS Media Queries (@media)</span>
+          </div>
+          <div class="z-panel-body">
+            <div class="z-grid">
+              <article class="z-card">
+                <h3>Prefers Color Scheme</h3>
+                <p>OS-level dark or light preference readable purely via CSS.</p>
+                <div class="z-val"><span class="css-scheme"></span></div>
+                <details class="z-details">
+                  <summary>CSS Snippet</summary>
+                  <pre class="z-code">@media (prefers-color-scheme: dark) {
+  .indicator::after { content: "dark"; }
+}</pre>
+                </details>
+              </article>
+
+              <article class="z-card">
+                <h3>Reduced Motion</h3>
+                <p>Accessibility preference requesting minimal animations.</p>
+                <div class="z-val"><span class="css-motion"></span></div>
+                <details class="z-details">
+                  <summary>CSS Snippet</summary>
+                  <pre class="z-code">@media (prefers-reduced-motion: reduce) {
+  .motion::after { content: "reduce"; }
+}</pre>
+                </details>
+              </article>
+
+              <article class="z-card">
+                <h3>Pointer &amp; Hover Precision</h3>
+                <p>Infers mouse/trackpad vs touch screen without JavaScript.</p>
+                <div class="z-val"><span class="css-pointer"></span></div>
+                <details class="z-details">
+                  <summary>CSS Snippet</summary>
+                  <pre class="z-code">@media (pointer: coarse) and (hover: none) {
+  /* Touch-first device */
+}</pre>
+                </details>
+              </article>
+
+              <article class="z-card">
+                <h3>Color Gamut &amp; HDR</h3>
+                <p>Display color space range and dynamic range capability.</p>
+                <div class="z-val"><span class="css-gamut"></span> · <span class="css-hdr"></span></div>
+                <details class="z-details">
+                  <summary>CSS Snippet</summary>
+                  <pre class="z-code">@media (color-gamut: p3) { /* Wide gamut */ }
+@media (dynamic-range: high) { /* HDR */ }</pre>
+                </details>
+              </article>
+
+              <article class="z-card">
+                <h3>Orientation &amp; Density</h3>
+                <p>Viewport orientation and display pixel density bucket.</p>
+                <div class="z-val"><span class="css-orient"></span> · <span class="css-dpi"></span></div>
+                <details class="z-details">
+                  <summary>CSS Snippet</summary>
+                  <pre class="z-code">@media (orientation: portrait) { ... }
+@media (min-resolution: 2dppx) { ... }</pre>
+                </details>
+              </article>
+
+              <article class="z-card">
+                <h3>Scripting Media Query</h3>
+                <p>CSS Media Queries Level 5 detection of JavaScript status.</p>
+                <div class="z-val"><span class="css-script"></span></div>
+                <details class="z-details">
+                  <summary>CSS Snippet</summary>
+                  <pre class="z-code">@media (scripting: none) {
+  .status::after { content: "JS disabled"; }
+}</pre>
+                </details>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="z-panel">
+          <div class="z-panel-head">
+            <span class="z-pill">L0</span>
+            <span>CSS Engine Feature Matrix (@supports)</span>
+          </div>
+          <div class="z-panel-body">
+            <div class="z-grid">
+              <article class="z-card">
+                <h3>CSS Grid</h3>
+                <p>Two-dimensional native layout grid engine.</p>
+                <div class="z-val"><span class="sup-grid"></span></div>
+              </article>
+              <article class="z-card">
+                <h3>CSS Custom Properties</h3>
+                <p>Runtime CSS variables (<code>var(--token)</code>).</p>
+                <div class="z-val"><span class="sup-vars"></span></div>
+              </article>
+              <article class="z-card">
+                <h3>CSS Color 4 (oklch)</h3>
+                <p>Perceptually uniform wide-gamut color syntax.</p>
+                <div class="z-val"><span class="sup-oklch"></span></div>
+              </article>
+              <article class="z-card">
+                <h3>Relational Selector :has()</h3>
+                <p>Parent/sibling conditional CSS matching.</p>
+                <div class="z-val"><span class="sup-has"></span></div>
+              </article>
+              <article class="z-card">
+                <h3>Container Queries</h3>
+                <p>Component-scoped responsive sizing (<code>@container</code>).</p>
+                <div class="z-val"><span class="sup-container"></span></div>
+              </article>
+              <article class="z-card">
+                <h3>Backdrop Filter</h3>
+                <p>Composited blur/filter behind translucent surfaces.</p>
+                <div class="z-val"><span class="sup-backdrop"></span></div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="z-panel">
+          <div class="z-panel-head">
+            <span class="z-pill">L0</span>
+            <span>Raw HTTP &amp; Terminal CLI Mode</span>
+          </div>
+          <div class="z-panel-body">
+            <p>
+              Inspect your public IP, Geo/ASN, HTTP protocol, TLS version/cipher, and raw HTTP request headers with zero JavaScript:
+              <a href="/?format=text">Open Plain-Text Edge Readout</a> ·
+              <a href="/?format=json">Open JSON Readout</a>
+            </p>
+            <pre class="z-code">curl https://whoami.yourdomain.dev
+curl -s https://whoami.yourdomain.dev/?format=json</pre>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Preact Interactive App Mount (activates L0 + L1 + L2 once JS runs) -->
+    <div id="app"></div>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
