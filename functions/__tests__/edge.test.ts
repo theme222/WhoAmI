@@ -7,6 +7,7 @@ import {
 import { onRequest as middleware } from "../_middleware";
 import { onRequestGet as inspectGet } from "../api/inspect";
 import { onRequestGet as speedGet } from "../api/speed";
+import worker from "../../worker/index";
 
 function makeContext(request: Request, nextBody = "<html>browser</html>") {
   return {
@@ -83,5 +84,35 @@ describe("Cloudflare Pages Edge Functions", () => {
     );
     const buf = await smallRes.arrayBuffer();
     expect(buf.byteLength).toBe(1024);
+  });
+
+  it("handles curl, /api/inspect, and browser asset fallback via unified Worker entrypoint", async () => {
+    const mockEnv = {
+      ASSETS: {
+        fetch: async () => new Response("<html>static-dist</html>", { headers: { "content-type": "text/html" } }),
+      } as unknown as Fetcher,
+    };
+
+    const curlRes = await worker.fetch(
+      new Request("https://whoami.tongsima.com/", {
+        headers: { "user-agent": "curl/8.7.1", "cf-connecting-ip": "203.0.113.7" },
+      }),
+      mockEnv
+    );
+    expect(await curlRes.text()).toContain("203.0.113.7");
+
+    const browserRes = await worker.fetch(
+      new Request("https://whoami.tongsima.com/", {
+        headers: { "user-agent": "Mozilla/5.0 Chrome/135.0" },
+      }),
+      mockEnv
+    );
+    expect(await browserRes.text()).toBe("<html>static-dist</html>");
+
+    const apiRes = await worker.fetch(
+      new Request("https://whoami.tongsima.com/api/inspect?ping=1"),
+      mockEnv
+    );
+    expect(((await apiRes.json()) as { ok: boolean }).ok).toBe(true);
   });
 });
